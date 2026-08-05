@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pâtons</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#F7F5F0">
+<style>
+  :root{
+    --bg:#F7F5F0;
+    --card:#FFFFFF;
+    --ink:#1F1B14;
+    --ink-2:#6E675C;
+    --line:#E6E1D7;
+    --accent:#C2330F;      /* sauce */
+    --accent-soft:#FBEAE3;
+    --green:#2F5D3A;       /* basilic */
+    --green-soft:#E8F0E9;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--ink);
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    min-height:100vh;
+  }
+  header{
+    padding:calc(14px + env(safe-area-inset-top)) 20px 10px;
+    display:flex;align-items:baseline;justify-content:space-between;
+  }
+  header h1{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+  header .tot{font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
+  main{padding:0 14px}
+  .view{display:none}
+  .view.on{display:block}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin-bottom:12px;
+  }
+  .card h2{
+    font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--ink-2);margin-bottom:12px;
+  }
+
+  /* ---- steppers pâtons ---- */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stepper{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stepper label{display:block;font-size:.72rem;color:var(--ink-2);margin-bottom:6px}
+  .stepctl{display:flex;align-items:center;justify-content:space-between}
+  .stepctl button{
+    width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);font-size:1.2rem;font-weight:700;color:var(--ink);
+  }
+  .stepctl button:active{background:var(--line)}
+  .stepctl .val{font-family:var(--mono);font-size:1.25rem;font-weight:600}
+  .stepctl .val small{font-size:.7rem;color:var(--ink-2);font-weight:400}
+
+  /* ---- jauge hydratation : élément signature ---- */
+  .hyd{margin-top:14px}
+  .hyd .read{
+    display:flex;align-items:baseline;gap:8px;justify-content:center;margin-bottom:6px;
+  }
+  .hyd .read .pct{
+    font-family:var(--mono);font-size:3.1rem;font-weight:700;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .hyd .read .lbl{font-size:.78rem;color:var(--ink-2)}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:36px;background:transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:8px;border-radius:4px;
+    background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--fill,33%),var(--line) var(--fill,33%));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+    background:var(--card);border:2px solid var(--accent);margin-top:-11px;
+    box-shadow:0 1px 4px rgba(0,0,0,.18);
+  }
+  .hyd .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--ink-2)}
+  .bassinage{
+    margin-top:10px;background:var(--accent-soft);border-radius:10px;padding:10px 12px;
+    font-size:.82rem;color:var(--accent);display:none;
+  }
+  .bassinage.on{display:block}
+
+  /* ---- table recette ---- */
+  table{width:100%;border-collapse:collapse}
+  td{padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  tr:last-child td{border-bottom:none}
+  td.g{
+    text-align:right;font-family:var(--mono);font-weight:600;font-size:1.05rem;
+    font-variant-numeric:tabular-nums;
+  }
+  td .sub{display:block;font-size:.7rem;color:var(--ink-2);margin-top:2px}
+  .pctedit{
+    display:inline-block;width:52px;border:1px solid var(--line);border-radius:6px;
+    font-family:var(--mono);font-size:.78rem;padding:3px 4px;text-align:right;color:var(--ink-2);
+    background:var(--bg);
+  }
+
+  /* ---- étapes / durées ---- */
+  .step{
+    display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);
+  }
+  .step:last-child{border-bottom:none}
+  .step .n{
+    font-family:var(--mono);font-size:.7rem;color:var(--ink-2);width:20px;flex-shrink:0;
+  }
+  .step .name{flex:1;font-size:.92rem}
+  .step .name small{display:block;color:var(--ink-2);font-size:.72rem;margin-top:1px}
+  .durin{
+    width:58px;border:1px solid var(--line);border-radius:8px;padding:7px 6px;
+    font-family:var(--mono);font-size:.9rem;text-align:right;background:var(--bg);color:var(--ink);
+  }
+  .unit{font-size:.72rem;color:var(--ink-2);width:26px}
+  .toggle{
+    width:48px;height:29px;border-radius:15px;background:var(--line);position:relative;
+    transition:background .15s;flex-shrink:0;border:none;
+  }
+  .toggle.on{background:var(--green)}
+  .toggle::after{
+    content:"";position:absolute;top:2.5px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .toggle.on::after{left:21px}
+  .step.off .name,.step.off .n{opacity:.35}
+  .step.off .durin{opacity:.35;pointer-events:none}
+
+  /* ---- planning ---- */
+  input[type=datetime-local]{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-family:var(--mono);font-size:1rem;background:var(--bg);color:var(--ink);
+  }
+  .tl{margin-top:4px}
+  .tlrow{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .tlrow:last-child{border-bottom:none}
+  .tlrow .when{width:98px;flex-shrink:0;text-align:right}
+  .tlrow .when .h{font-family:var(--mono);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
+  .tlrow .when .d{font-size:.68rem;color:var(--ink-2);font-family:var(--mono)}
+  .tlrow .what{flex:1;font-size:.92rem;padding-top:1px}
+  .tlrow .what small{display:block;color:var(--ink-2);font-size:.72rem}
+  .tlrow.hot .when .h{color:var(--accent)}
+  .warn{
+    background:var(--accent-soft);color:var(--accent);border-radius:10px;
+    padding:10px 12px;font-size:.82rem;margin-top:10px;display:none;
+  }
+  .warn.on{display:block}
+  .alarmbtn{
+    width:100%;margin-top:12px;border:none;border-radius:12px;padding:14px;
+    background:var(--accent);color:#fff;font-size:.95rem;font-weight:700;
+    font-family:var(--sans);
+  }
+  .alarmbtn:active{opacity:.85}
+  .alarmbtn:disabled{background:var(--line);color:var(--ink-2)}
+  .note{font-size:.75rem;color:var(--ink-2);line-height:1.45;margin-top:10px}
+
+  /* ---- timers ---- */
+  .timer{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .timer:last-child{border-bottom:none}
+  .timer .name{flex:1;font-size:.92rem}
+  .timer .left{
+    font-family:var(--mono);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;
+    min-width:88px;text-align:right;
+  }
+  .timer.run .left{color:var(--green)}
+  .timer.done .left{color:var(--accent)}
+  .tbtn{
+    border:none;border-radius:10px;padding:9px 14px;font-size:.82rem;font-weight:600;
+    background:var(--green-soft);color:var(--green);min-width:74px;
+  }
+  .timer.run .tbtn{background:var(--accent-soft);color:var(--accent)}
+
+  /* ---- tabbar ---- */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(247,245,240,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav button{
+    flex:1;border:none;background:none;font-size:.78rem;font-weight:600;color:var(--ink-2);
+    padding:9px 0;border-radius:10px;font-family:var(--sans);
+  }
+  nav button.on{color:var(--accent);background:var(--accent-soft)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pâtons</h1>
+  <span class="tot" id="hdTot"></span>
+</header>
+
+<main>
+
+  <!-- ================= RECETTE ================= -->
+  <section class="view on" id="v-recette">
+
+    <div class="card">
+      <h2>Pâtons</h2>
+      <div class="row2">
+        <div class="stepper">
+          <label>Nombre</label>
+          <div class="stepctl">
+            <button onclick="bump('nb',-1)">−</button>
+            <span class="val" id="nbVal">6</span>
+            <button onclick="bump('nb',1)">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <label>Poids / pâton</label>
+          <div class="stepctl">
+            <button onclick="bump('poids',-10)">−</button>
+            <span class="val"><span id="poidsVal">280</span><small> g</small></span>
+            <button onclick="bump('poids',10)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hyd">
+        <div class="read">
+          <span class="pct" id="hydVal">65</span>
+          <span class="lbl">% hydratation</span>
+        </div>
+        <input type="range" id="hydSlider" min="60" max="75" step="1" value="65">
+        <div class="ends"><span>60</span><span>75</span></div>
+        <div class="bassinage" id="bassinage"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recette</h2>
+      <table>
+        <tr>
+          <td>Farine 00 <span class="sub">base 100 %</span></td>
+          <td class="g" id="gFarine"></td>
+        </tr>
+        <tr>
+          <td>Eau <span class="sub" id="subEau"></span></td>
+          <td class="g" id="gEau"></td>
+        </tr>
+        <tr>
+          <td>Sel
+            <span class="sub"><input class="pctedit" id="selPct" type="number" step="0.1" min="0" value="2.0" inputmode="decimal"> %</span>
+          </td>
+          <td class="g" id="gSel"></td>
+        </tr>
+        <tr>
+          <td>Levure fraîche
+            <span class="sub"><input class="pctedit" id="levPct" type="number" step="0.05" min="0" value="0.3" inputmode="decimal"> %</span>
+          </td>
+          <td class="g" id="gLev"></td>
+        </tr>
+        <tr>
+          <td><strong>Total pâte</strong></td>
+          <td class="g" id="gTot"></td>
+        </tr>
+      </table>
+      <p class="note">Levure fraîche. Si tu passes en sèche instantanée un jour : divise par 3.</p>
+    </div>
+
+  </section>
+
+  <!-- ================= PLANNING ================= -->
+  <section class="view" id="v-planning">
+
+    <div class="card">
+      <h2>Heure d'enfournement</h2>
+      <input type="datetime-local" id="cuisson">
+      <div class="warn" id="planWarn"></div>
+    </div>
+
+    <div class="card">
+      <h2>Étapes &amp; durées</h2>
+
+      <div class="step">
+        <span class="n">1</span>
+        <span class="name">Pétrissage</span>
+        <input class="durin" data-dur="petrissage" type="number" min="1" value="15" inputmode="numeric"><span class="unit">min</span>
+      </div>
+      <div class="step">
+        <span class="n">2</span>
+        <span class="name">Pointage</span>
+        <input class="durin" data-dur="pointage" type="number" min="1" value="45" inputmode="numeric"><span class="unit">min</span>
+      </div>
+      <div class="step" id="rowMasse">
+        <span class="n">3</span>
+        <span class="name">Frigo en masse <small>optionnel</small></span>
+        <button class="toggle" id="tglMasse" aria-label="Activer frigo en masse"></button>
+        <input class="durin" data-dur="frigoMasse" type="number" min="1" value="24" inputmode="numeric"><span class="unit">h</span>
+      </div>
+      <div class="step">
+        <span class="n">4</span>
+        <span class="name">Rabats + repos</span>
+        <input class="durin" data-dur="rabats" type="number" min="1" value="15" inputmode="numeric"><span class="unit">min</span>
+      </div>
+      <div class="step">
+        <span class="n">5</span>
+        <span class="name">Boulage</span>
+        <input class="durin" data-dur="boulage" type="number" min="1" value="10" inputmode="numeric"><span class="unit">min</span>
+      </div>
+      <div class="step">
+        <span class="n">6</span>
+        <span class="name">Frigo pâtons <small>24 – 72 h</small></span>
+        <input class="durin" data-dur="frigoPatons" type="number" min="1" value="24" inputmode="numeric"><span class="unit">h</span>
+      </div>
+      <div class="step">
+        <span class="n">7</span>
+        <span class="name">Sortie du frigo <small>détente avant cuisson</small></span>
+        <input class="durin" data-dur="detente" type="number" min="0" value="3" inputmode="numeric"><span class="unit">h</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rétroplanning</h2>
+      <div class="tl" id="timeline"></div>
+      <button class="alarmbtn" id="btnAlarms" onclick="scheduleAlarms()">Programmer les alarmes iOS</button>
+      <p class="note">Nécessite l'app gratuite <strong>Scriptable</strong> avec le script « Patons Alarmes » installé (fourni). Chaque étape déclenche une notification, même iPhone verrouillé.</p>
+    </div>
+
+  </section>
+
+  <!-- ================= TIMERS ================= -->
+  <section class="view" id="v-timers">
+    <div class="card">
+      <h2>Timers</h2>
+      <div id="timerList"></div>
+      <p class="note">Fiables écran allumé et page ouverte uniquement. Pour le frigo et la détente, utilise les alarmes iOS depuis l'onglet Planning.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button class="on" data-v="v-recette" onclick="show(this)">Recette</button>
+  <button data-v="v-planning" onclick="show(this)">Planning</button>
+  <button data-v="v-timers" onclick="show(this)">Timers</button>
+</nav>
+
+<script>
+/* ================= état ================= */
+const S = {
+  nb: 6, poids: 280, hyd: 65, selPct: 2.0, levPct: 0.3,
+  masse: false,
+  dur: { petrissage:15, pointage:45, frigoMasse:24, rabats:15, boulage:10, frigoPatons:24, detente:3 },
+  cuisson: null
+};
+const HMIN = 60, HMAX = 75;
+let saveTimer = null;
+
+/* ================= persistance (fallback mémoire) ================= */
+async function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const json = JSON.stringify(S);
+    try { localStorage.setItem('pizza-state', json); return; } catch(e){}
+    try { if (window.storage) await window.storage.set('pizza-state', json); } catch(e){}
+  }, 400);
+}
+async function loadState(){
+  let json = null;
+  try { json = localStorage.getItem('pizza-state'); } catch(e){}
+  if (!json) {
+    try {
+      if (window.storage) {
+        const r = await window.storage.get('pizza-state');
+        if (r && r.value) json = r.value;
+      }
+    } catch(e){ /* première ouverture : rien en mémoire */ }
+  }
+  if (json) {
+    try {
+      const o = JSON.parse(json);
+      Object.assign(S, o, { dur: Object.assign({}, S.dur, o.dur || {}) });
+    } catch(e){}
+  }
+}
+
+/* service worker : hors-ligne une fois installée */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ================= recette ================= */
+function round(x, step){ return Math.round(x/step)*step; }
+
+function calc(){
+  const total = S.nb * S.poids;
+  const h = S.hyd/100, s = S.selPct/100, l = S.levPct/100;
+  const farine = total / (1 + h + s + l);
+  return {
+    total,
+    farine: round(farine,1),
+    eau:    round(farine*h,1),
+    sel:    round(farine*s,0.5),
+    lev:    round(farine*l,0.1)
+  };
+}
+
+function renderRecette(){
+  const r = calc();
+  document.getElementById('nbVal').textContent = S.nb;
+  document.getElementById('poidsVal').textContent = S.poids;
+  document.getElementById('hydVal').textContent = S.hyd;
+  const slider = document.getElementById('hydSlider');
+  slider.value = S.hyd;
+  slider.style.setProperty('--fill', ((S.hyd-HMIN)/(HMAX-HMIN)*100)+'%');
+
+  document.getElementById('gFarine').textContent = r.farine + ' g';
+  document.getElementById('gEau').textContent    = r.eau + ' g';
+  document.getElementById('gSel').textContent    = r.sel + ' g';
+  document.getElementById('gLev').textContent    = r.lev.toFixed(1) + ' g';
+  document.getElementById('gTot').textContent    = Math.round(r.farine+r.eau+r.sel+r.lev) + ' g';
+  document.getElementById('subEau').textContent  = S.hyd + ' %';
+  document.getElementById('hdTot').textContent   = S.nb + ' × ' + S.poids + ' g';
+
+  const bas = document.getElementById('bassinage');
+  if (S.hyd >= 68) {
+    const reserve = Math.round(r.eau*0.05);
+    bas.textContent = 'Hydratation haute : réserve ~' + reserve + ' g d\u2019eau (5 %) pour le bassinage en fin de pétrissage.';
+    bas.classList.add('on');
+  } else {
+    bas.classList.remove('on');
+  }
+}
+
+function bump(key, d){
+  if (key==='nb')    S.nb    = Math.min(40, Math.max(1, S.nb + d));
+  if (key==='poids') S.poids = Math.min(600, Math.max(100, S.poids + d));
+  renderRecette(); saveState();
+}
+
+document.getElementById('hydSlider').addEventListener('input', e=>{
+  S.hyd = +e.target.value; renderRecette(); saveState();
+});
+document.getElementById('selPct').addEventListener('input', e=>{
+  S.selPct = Math.max(0, +e.target.value || 0); renderRecette(); saveState();
+});
+document.getElementById('levPct').addEventListener('input', e=>{
+  S.levPct = Math.max(0, +e.target.value || 0); renderRecette(); saveState();
+});
+
+/* ================= planning ================= */
+const STEPS = [
+  { id:'petrissage',  name:'Pétrissage',        unit:'min' },
+  { id:'pointage',    name:'Pointage',           unit:'min' },
+  { id:'frigoMasse',  name:'Frigo en masse',     unit:'h', optional:true },
+  { id:'rabats',      name:'Rabats + repos',     unit:'min' },
+  { id:'boulage',     name:'Boulage',            unit:'min' },
+  { id:'frigoPatons', name:'Frigo pâtons',       unit:'h' },
+  { id:'detente',     name:'Sortie du frigo',    unit:'h', hint:'détente à température ambiante' }
+];
+
+function durMs(id){
+  const st = STEPS.find(s=>s.id===id);
+  const v = S.dur[id];
+  return (st.unit==='h' ? v*3600 : v*60) * 1000;
+}
+
+function fmtDur(id){
+  const st = STEPS.find(s=>s.id===id);
+  return S.dur[id] + (st.unit==='h' ? ' h' : ' min');
+}
+
+const DAYS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+function fmtWhen(d){
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  return { h: hh+':'+mm, d: DAYS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0') };
+}
+
+function buildTimeline(){
+  const el = document.getElementById('timeline');
+  const warn = document.getElementById('planWarn');
+  const btn = document.getElementById('btnAlarms');
+  lastRows = [];
+  if (!S.cuisson){ el.innerHTML = '<p class="note">Choisis l\u2019heure d\u2019enfournement.</p>'; warn.classList.remove('on'); btn.disabled = true; return; }
+
+  const cuisson = new Date(S.cuisson);
+  if (isNaN(cuisson)){ el.innerHTML=''; btn.disabled = true; return; }
+
+  const active = STEPS.filter(s => !s.optional || S.masse);
+  // remonter depuis la cuisson
+  let t = cuisson.getTime();
+  const rows = [{ name:'Enfournement', hint:'', when:new Date(t), hot:true }];
+  for (let i = active.length-1; i >= 0; i--){
+    t -= durMs(active[i].id);
+    rows.unshift({
+      name: active[i].name,
+      hint: (active[i].hint || '') + (active[i].hint ? ' · ' : '') + fmtDur(active[i].id),
+      when: new Date(t),
+      hot:false
+    });
+  }
+
+  el.innerHTML = rows.map(r=>{
+    const w = fmtWhen(r.when);
+    return '<div class="tlrow'+(r.hot?' hot':'')+'">'
+      + '<div class="when"><div class="h">'+w.h+'</div><div class="d">'+w.d+'</div></div>'
+      + '<div class="what">'+r.name+(r.hint?'<small>'+r.hint+'</small>':'')+'</div>'
+      + '</div>';
+  }).join('');
+
+  lastRows = rows;
+  const start = rows[0].when.getTime();
+  btn.disabled = (start < Date.now());
+  if (start < Date.now()){
+    const late = Math.round((Date.now()-start)/60000);
+    warn.textContent = 'Impossible : le pétrissage devrait avoir commencé il y a '
+      + (late>=60 ? Math.floor(late/60)+' h '+(late%60)+' min' : late+' min')
+      + '. Décale la cuisson ou raccourcis le frigo.';
+    warn.classList.add('on');
+  } else {
+    warn.classList.remove('on');
+  }
+}
+
+let lastRows = [];
+
+/* envoie les horaires à Scriptable qui programme les notifications locales */
+function scheduleAlarms(){
+  if (!lastRows.length) return;
+  const steps = lastRows
+    .filter(r => r.when.getTime() > Date.now())
+    .map(r => ({ t: r.when.getTime(), n: r.name }));
+  if (!steps.length) return;
+  const url = 'scriptable:///run?scriptName=' + encodeURIComponent('Patons Alarmes')
+    + '&data=' + encodeURIComponent(JSON.stringify(steps));
+  location.href = url;
+}
+
+document.getElementById('cuisson').addEventListener('input', e=>{
+  S.cuisson = e.target.value || null; buildTimeline(); saveState();
+});
+
+document.querySelectorAll('.durin').forEach(inp=>{
+  inp.addEventListener('input', ()=>{
+    const v = Math.max(inp.min?+inp.min:0, +inp.value || 0);
+    S.dur[inp.dataset.dur] = v;
+    buildTimeline(); renderTimers(); saveState();
+  });
+});
+
+const tgl = document.getElementById('tglMasse');
+function renderMasse(){
+  tgl.classList.toggle('on', S.masse);
+  document.getElementById('rowMasse').classList.toggle('off', !S.masse);
+}
+tgl.addEventListener('click', ()=>{
+  S.masse = !S.masse; renderMasse(); buildTimeline(); renderTimers(); saveState();
+});
+
+/* ================= timers ================= */
+/* timers actifs uniquement pour les étapes courtes + détente */
+const TIMER_IDS = ['petrissage','pointage','rabats','boulage','detente'];
+const timers = {}; // id -> {end, iv, running, done}
+
+function fmtLeft(ms){
+  if (ms < 0) ms = 0;
+  const s = Math.round(ms/1000);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return (h>0 ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(sec).padStart(2,'0');
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(off=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='sine'; o.frequency.value=880;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + off;
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.4,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+      o.start(t); o.stop(t+0.3);
+    });
+  }catch(e){}
+}
+
+function renderTimers(){
+  const list = document.getElementById('timerList');
+  const ids = TIMER_IDS.filter(id => id!=='frigoMasse');
+  list.innerHTML = ids.map(id=>{
+    const st = STEPS.find(s=>s.id===id);
+    const t = timers[id];
+    const running = t && t.running, done = t && t.done;
+    const left = running ? fmtLeft(t.end - Date.now()) : (done ? '00:00' : fmtLeft(durMs(id)));
+    return '<div class="timer'+(running?' run':'')+(done?' done':'')+'" id="tm-'+id+'">'
+      + '<span class="name">'+st.name+'</span>'
+      + '<span class="left" id="left-'+id+'">'+left+'</span>'
+      + '<button class="tbtn" onclick="toggleTimer(\''+id+'\')">'+(running?'Stop':(done?'Reset':'Start'))+'</button>'
+      + '</div>';
+  }).join('');
+}
+
+function toggleTimer(id){
+  const t = timers[id];
+  if (t && t.running){
+    clearInterval(t.iv); delete timers[id];
+  } else if (t && t.done){
+    delete timers[id];
+  } else {
+    const end = Date.now() + durMs(id);
+    const iv = setInterval(()=>{
+      const tt = timers[id];
+      if (!tt) { clearInterval(iv); return; }
+      const left = tt.end - Date.now();
+      const el = document.getElementById('left-'+id);
+      if (el) el.textContent = fmtLeft(left);
+      if (left <= 0){
+        clearInterval(iv);
+        tt.running = false; tt.done = true;
+        beep();
+        renderTimers();
+      }
+    }, 250);
+    timers[id] = { end, iv, running:true, done:false };
+  }
+  renderTimers();
+}
+
+/* ================= navigation ================= */
+function show(btn){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById(btn.dataset.v).classList.add('on');
+}
+
+/* ================= init ================= */
+(async function init(){
+  await loadState();
+  // hydrater les inputs depuis l'état
+  document.getElementById('selPct').value = S.selPct;
+  document.getElementById('levPct').value = S.levPct;
+  document.querySelectorAll('.durin').forEach(inp=>{ inp.value = S.dur[inp.dataset.dur]; });
+  if (S.cuisson) document.getElementById('cuisson').value = S.cuisson;
+  renderMasse();
+  renderRecette();
+  buildTimeline();
+  renderTimers();
+})();
+</script>
+</body>
+</html>
