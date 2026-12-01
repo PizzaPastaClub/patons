@@ -116,10 +116,10 @@
       </div>
       <div class="score"><b id="compte">0 / 6</b>mots trouvés</div>
     </div>
-    <div class="saisie" id="saisie">
+    <form class="saisie" id="saisie" action="#" autocomplete="off" onsubmit="return false">
       <input id="champ" type="text" inputmode="text" autocomplete="off" autocorrect="off"
              autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Tapez un mot…">
-    </div>
+    </form>
     <div class="mots" id="mots"></div>
     <p class="indice">Les tirets indiquent le nombre de lettres. Les accents ne comptent pas.</p>
   </section>
@@ -148,7 +148,7 @@
 /* =================== RÉGLAGES =================== */
 const DUREE = 60;   // secondes
 // Mots encodés (pour qu'ils n'apparaissent pas en clair dans le code source)
-const MOTS_CODES = [{"a": "UlVFRE5PUg==", "v": ["cnVlZG5vcg=="]}, {"a": "U0VNw5RSQQ==", "v": ["c2Vtb3Jh", "ZW1vcmE="]}, {"a": "RVJVVENVUlRT", "v": ["ZXJ1dGN1cnRz"]}, {"a": "w4lUSVhFTFBNT0M=", "v": ["ZXRpeGVscG1vYw=="]}, {"a": "Tk9JU05FVA==", "v": ["bm9pc25ldA=="]}, {"a": "UlVFVUdOT0w=", "v": ["cnVldWdub2w="]}];
+const MOTS_CODES = [{"a": "UlVFRE5PUg==", "v": ["cnVlZG5vcg=="]}, {"a": "U0VNw5RSQQ==", "v": ["c2Vtb3Jh"]}, {"a": "RVJVVENVUlRT", "v": ["ZXJ1dGN1cnRz"]}, {"a": "w4lUSVhFTFBNT0M=", "v": ["ZXRpeGVscG1vYw=="]}, {"a": "Tk9JU05FVA==", "v": ["bm9pc25ldA=="]}, {"a": "UlVFVUdOT0w=", "v": ["cnVldWdub2w="]}];
 /* ================================================ */
 
 const decode = s => decodeURIComponent(escape(atob(s))).split('').reverse().join('');
@@ -210,16 +210,32 @@ function tick() {
 
 function majScore() { $('compte').textContent = trouves.size + ' / ' + MOTS.length; }
 
+let aVider = false;
+function viderChamp() {
+  $('champ').value = '';
+  aVider = true;                       // si le clavier réinsère le mot validé, il sera revidé (voir verifier / compositionend)
+  setTimeout(() => { aVider = false; }, 400);
+}
+
 function verifier() {
   if (fini) return;
   const v = norm($('champ').value);
   if (!v) return;
-  const i = MOTS.findIndex((m, k) => !trouves.has(k) && m.variantes.some(x => norm(x) === v));
-  if (i < 0) return false;
+  // on cherche le mot n'importe où dans le champ (restes de saisie, texte prédictif, espaces…)
+  let i = -1;
+  MOTS.forEach((m, k) => {
+    if (i < 0 && !trouves.has(k) && m.variantes.some(x => v.includes(norm(x)))) i = k;
+  });
+  if (i < 0) {
+    // le champ ne contient qu'un mot déjà trouvé : on le vide sans pénalité
+    const deja = [...trouves].some(k => MOTS[k].variantes.some(x => v === norm(x) || (aVider && v.startsWith(norm(x)))));
+    if (deja) viderChamp();
+    return false;
+  }
   trouves.add(i);
   const row = $('m' + i); row.classList.add('trouve');
   [...row.children].forEach((c, k) => { c.textContent = MOTS[i].affiche[k] || ''; c.style.animationDelay = (k * 35) + 'ms'; });
-  $('champ').value = ''; majScore();
+  viderChamp(); majScore();
   son([880, 1320], .08); vibre(40);
   if (trouves.size === MOTS.length) gagne();
   return true;
@@ -271,17 +287,16 @@ function confettis() {
 
 $('jouer').addEventListener('click', demarrer);
 $('rejouer').addEventListener('click', demarrer);
-$('champ').addEventListener('input', verifier);
-$('champ').addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    if (verifier() === false) {
-      $('saisie').classList.remove('non'); void $('saisie').offsetWidth; $('saisie').classList.add('non');
-      son([180], .12, 'square', .08); vibre(80);
-      setTimeout(() => $('champ').value = '', 250);
-    }
-  }
-});
+function refus() {
+  $('saisie').classList.remove('non'); void $('saisie').offsetWidth; $('saisie').classList.add('non');
+  son([180], .12, 'square', .08); vibre(80);
+  $('champ').value = '';
+}
+['input', 'keyup', 'change', 'compositionupdate'].forEach(ev => $('champ').addEventListener(ev, verifier));
+$('champ').addEventListener('compositionend', () => { if (aVider) $('champ').value = ''; verifier(); });
+$('saisie').addEventListener('submit', e => { e.preventDefault(); if (verifier() === false && $('champ').value.trim()) refus(); });
+// filet de sécurité : certains claviers ne déclenchent aucun événement pendant la saisie
+setInterval(() => { if (!fini && $('jeu').classList.contains('actif')) verifier(); }, 250);
 </script>
 </body>
 </html>
