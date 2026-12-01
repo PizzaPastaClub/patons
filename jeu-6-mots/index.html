@@ -56,7 +56,13 @@
     color:var(--blanc);background:var(--noir2);border:1.5px solid #3a2f24;border-radius:14px;
     padding:17px 18px;outline:none}
   .saisie input:focus{border-color:var(--or)}
-  .saisie input::placeholder{color:#6f6556;letter-spacing:.06em;text-transform:none}
+  .saisie input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+  .saisie .vue{position:absolute;inset:0;padding:17px 19.5px;font:600 20px/1 inherit;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blanc);pointer-events:none;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
+  .saisie .vue .ph{color:#6f6556;letter-spacing:.06em;text-transform:none;font-weight:500}
+  .saisie .vue .car{display:inline-block;width:2px;height:22px;background:var(--or);margin-left:2px;animation:clign 1s steps(1) infinite}
+  .debug{margin-top:8px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#9a8f7e;word-break:break-all}
+  @keyframes clign{50%{opacity:0}}
   .saisie.non input{animation:secoue .35s}
   .mots{margin-top:18px;display:flex;flex-direction:column;gap:9px;overflow:auto}
   .mot{display:flex;gap:5px;align-items:center;min-height:30px}
@@ -105,7 +111,7 @@
       Tapez chaque mot dès que vous le voyez : il se valide tout seul.</p>
     <button class="btn" id="jouer">Jouer</button>
     <div class="bois"></div>
-    <div class="version">v3</div>
+    <div class="version">v4</div>
   </section>
 
   <!-- JEU -->
@@ -120,8 +126,10 @@
     </div>
     <form class="saisie" id="saisie" action="#" autocomplete="off" onsubmit="return false">
       <input id="champ" type="text" inputmode="text" autocomplete="off" autocorrect="off"
-             autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Tapez un mot…">
+             autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <div class="vue" id="vue"></div>
     </form>
+    <div class="debug" id="debug" hidden></div>
     <div class="mots" id="mots"></div>
     <p class="indice">Les tirets indiquent le nombre de lettres. Les accents ne comptent pas.</p>
   </section>
@@ -195,7 +203,7 @@ function demarrer() {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
   trouves = new Set(); fini = false;
   construireMots(); majScore();
-  $('champ').value = '';
+  $('champ').value = ''; consomme = 0; afficher();
   montre('jeu');
   $('champ').focus();                 // doit rester dans le geste utilisateur (iOS)
   debut = performance.now();
@@ -212,32 +220,34 @@ function tick() {
 
 function majScore() { $('compte').textContent = trouves.size + ' / ' + MOTS.length; }
 
-let aVider = false;
-function viderChamp() {
-  $('champ').value = '';
-  aVider = true;                       // si le clavier réinsère le mot validé, il sera revidé (voir verifier / compositionend)
-  setTimeout(() => { aVider = false; }, 400);
+let consomme = 0;          // nb de caractères du champ déjà utilisés (mots trouvés / refusés)
+const DEBUG = /debug/.test(location.search);
+
+function reste() {
+  const brut = $('champ').value;
+  if (brut.length < consomme) consomme = brut.length;      // l'utilisateur a effacé
+  return brut.slice(consomme);
+}
+
+function afficher() {
+  const r = reste().replace(/^\s+/, '');
+  $('vue').innerHTML = (r ? r.replace(/[<>&]/g, '') : '<span class="ph">Tapez un mot…</span>') + '<span class="car"></span>';
+  if (DEBUG) { $('debug').hidden = false; $('debug').textContent = 'champ=' + JSON.stringify($('champ').value) + ' | lu=' + JSON.stringify(norm(r)); }
 }
 
 function verifier() {
   if (fini) return;
-  const v = norm($('champ').value);
-  if (!v) return;
-  // on cherche le mot n'importe où dans le champ (restes de saisie, texte prédictif, espaces…)
+  const v = norm(reste());
   let i = -1;
-  MOTS.forEach((m, k) => {
+  if (v) MOTS.forEach((m, k) => {
     if (i < 0 && !trouves.has(k) && m.variantes.some(x => v.includes(norm(x)))) i = k;
   });
-  if (i < 0) {
-    // le champ ne contient qu'un mot déjà trouvé : on le vide sans pénalité
-    const deja = [...trouves].some(k => MOTS[k].variantes.some(x => v === norm(x) || (aVider && v.startsWith(norm(x)))));
-    if (deja) viderChamp();
-    return false;
-  }
+  if (i < 0) { afficher(); return v ? false : undefined; }
+  consomme = $('champ').value.length;
   trouves.add(i);
   const row = $('m' + i); row.classList.add('trouve');
   [...row.children].forEach((c, k) => { c.textContent = MOTS[i].affiche[k] || ''; c.style.animationDelay = (k * 35) + 'ms'; });
-  viderChamp(); majScore();
+  afficher(); majScore();
   son([880, 1320], .08); vibre(40);
   if (trouves.size === MOTS.length) gagne();
   return true;
@@ -292,10 +302,11 @@ $('rejouer').addEventListener('click', demarrer);
 function refus() {
   $('saisie').classList.remove('non'); void $('saisie').offsetWidth; $('saisie').classList.add('non');
   son([180], .12, 'square', .08); vibre(80);
-  $('champ').value = '';
+  consomme = $('champ').value.length; afficher();
 }
 ['input', 'keyup', 'change', 'compositionupdate'].forEach(ev => $('champ').addEventListener(ev, verifier));
-$('champ').addEventListener('compositionend', () => { if (aVider) $('champ').value = ''; verifier(); });
+$('champ').addEventListener('compositionend', verifier);
+$('saisie').addEventListener('click', () => $('champ').focus());
 $('saisie').addEventListener('submit', e => { e.preventDefault(); if (verifier() === false && $('champ').value.trim()) refus(); });
 // filet de sécurité : certains claviers ne déclenchent aucun événement pendant la saisie
 setInterval(() => { if (!fini && $('jeu').classList.contains('actif')) verifier(); }, 250);
