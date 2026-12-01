@@ -46,7 +46,7 @@
   .chrono .fond{stroke:#2a231c}
   .chrono .arc{stroke:var(--or);stroke-linecap:round;transition:stroke .3s}
   .chrono .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+    font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
   .chrono.urgent .arc{stroke:var(--blanc)}
   .chrono.urgent .num{animation:pouls .5s ease-in-out infinite alternate}
   .score{font-size:15px;color:#cfc6b6;line-height:1.35}
@@ -80,6 +80,10 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;animation:zoom .6s cubic-bezier(.2,1.6,.4,1) both}
   .sous{margin-top:14px;font-size:19px;color:#ddd4c4}
   .liste{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
+  .manque{margin-top:26px;display:flex;flex-direction:column;align-items:center}
+  .manque .liste{margin-top:12px}
+  .manque .liste span{border-color:#6b5a45;color:var(--blanc)}
+  #perdu .btn{margin-top:30px}
   .liste span{border:1px solid var(--or);color:var(--or);border-radius:999px;padding:6px 12px;
     font-size:13px;letter-spacing:.12em;font-weight:600}
   .horloge{margin-top:28px;font-size:15px;letter-spacing:.08em;color:var(--blanc);
@@ -107,11 +111,11 @@
     <div class="kicker">Le jeu des 10 mots</div>
     <div class="filet"></div>
     <h1>Dix mots se cachent <em>sur le stand.</em></h1>
-    <p class="regle">Trouvez-les tous en <b><span class="duree">90</span> secondes</b>.<br>
+    <p class="regle">Trouvez-les tous en <b class="duree">2 minutes</b>.<br>
       Tapez chaque mot dès que vous le voyez : il se valide tout seul.</p>
     <button class="btn" id="jouer">Jouer</button>
     <div class="bois"></div>
-    <div class="version">v6</div>
+    <div class="version">v7</div>
   </section>
 
   <!-- JEU -->
@@ -120,7 +124,7 @@
       <div class="chrono" id="chrono">
         <svg viewBox="0 0 100 100"><circle class="fond" cx="50" cy="50" r="44" fill="none" stroke-width="7"/>
           <circle class="arc" id="arc" cx="50" cy="50" r="44" fill="none" stroke-width="7"/></svg>
-        <div class="num" id="num">90</div>
+        <div class="num" id="num">2:00</div>
       </div>
       <div class="score"><b id="compte">0 / 10</b>mots trouvés</div>
     </div>
@@ -150,13 +154,17 @@
     <div class="kicker">Temps écoulé</div>
     <div class="gros" style="margin-top:12px">Raté…</div>
     <p class="sous" id="scorePerdu"></p>
+    <div class="manque" id="blocManque">
+      <div class="kicker">Il vous manquait</div>
+      <div class="liste" id="listeManque"></div>
+    </div>
     <button class="btn" id="rejouer">Rejouer</button>
   </section>
 </div>
 
 <script>
 /* =================== RÉGLAGES =================== */
-const DUREE = 90;   // secondes
+const DUREE = 120;  // secondes
 // Mots encodés (pour qu'ils n'apparaissent pas en clair dans le code source)
 const MOTS_CODES = [{"a": "RUxMSU1BRg==", "v": ["ZWxsaW1hZg=="]}, {"a": "VE5FTUVHQUdORQ==", "v": ["dG5lbWVnYWduZQ=="]}, {"a": "RUNORUlUQVA=", "v": ["ZWNuZWl0YXA="]}, {"a": "RUNORUxMRUNYRQ==", "v": ["ZWNuZWxsZWN4ZQ=="]}, {"a": "Tk9JU0lDw4lSUA==", "v": ["bm9pc2ljZXJw"]}, {"a": "Tk9JU1NBUA==", "v": ["bm9pc3NhcA=="]}, {"a": "w4lUSVZJVEHDiVJD", "v": ["ZXRpdml0YWVyYw=="]}, {"a": "RUhDUkVIQ0VS", "v": ["ZWhjcmVoY2Vy"]}, {"a": "VE5BVklW", "v": ["dG5hdml2"]}, {"a": "w4lUSVNPSVJVQw==", "v": ["ZXRpc29pcnVj"]}];
 /* ================================================ */
@@ -168,7 +176,10 @@ const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().repla
 const $ = id => document.getElementById(id);
 const ecrans = ['accueil', 'jeu', 'gagne', 'perdu'];
 const montre = id => ecrans.forEach(e => $(e).classList.toggle('actif', e === id));
-document.querySelectorAll('.duree').forEach(e => e.textContent = DUREE);
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+document.querySelectorAll('.duree').forEach(e => e.textContent =
+  DUREE % 60 ? DUREE + ' secondes' : (DUREE / 60) + ' minute' + (DUREE > 60 ? 's' : ''));
+$('num').textContent = mmss(DUREE);
 
 let trouves, debut, timer, fini, audio;
 const CIRC = 2 * Math.PI * 44;
@@ -212,7 +223,7 @@ function demarrer() {
 
 function tick() {
   const reste = Math.max(0, DUREE - (performance.now() - debut) / 1000);
-  $('num').textContent = Math.ceil(reste);
+  $('num').textContent = mmss(Math.ceil(reste));
   $('arc').style.strokeDashoffset = CIRC * (1 - reste / DUREE);
   $('chrono').classList.toggle('urgent', reste <= 10);
   if (reste <= 0) perdu();
@@ -270,6 +281,9 @@ function perdu() {
   fini = true; clearInterval(timer);
   $('champ').blur();
   $('scorePerdu').textContent = 'Vous avez trouvé ' + trouves.size + ' mot' + (trouves.size > 1 ? 's' : '') + ' sur ' + MOTS.length + '.';
+  const manquants = MOTS.filter((m, k) => !trouves.has(k));
+  $('listeManque').innerHTML = manquants.map(m => '<span>' + m.affiche + '</span>').join('');
+  $('blocManque').hidden = !manquants.length;
   montre('perdu'); son([392, 330, 262], .16, 'sine', .16); vibre(200);
 }
 
