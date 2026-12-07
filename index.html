@@ -160,6 +160,72 @@
   }
   .alarmbtn:active{opacity:.85}
   .alarmbtn:disabled{background:var(--line);color:var(--ink-2)}
+
+  /* ---- courses ---- */
+  .prow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:none}
+  .prow .pname{flex:1;font-size:.92rem;font-weight:600;min-width:0}
+  .prow .pname small{display:block;font-weight:400;color:var(--ink-2);font-size:.72rem;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prow .stepctl{gap:10px}
+  .prow .stepctl .val{min-width:26px;text-align:center}
+  .syncbar{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:.82rem;
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .syncbar.ok{background:var(--green-soft);color:var(--green)}
+  .syncbar.ko{background:var(--accent-soft);color:var(--accent)}
+  .syncbar button{border:none;border-radius:8px;padding:7px 10px;font-weight:700;font-size:.78rem;
+    background:var(--accent);color:#fff;white-space:nowrap;font-family:var(--sans)}
+
+  .listhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .listhead h2{margin-bottom:0}
+  .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px}
+  .seg button{border:none;background:none;font-family:var(--mono);font-size:.72rem;padding:5px 8px;
+    border-radius:7px;color:var(--ink-2)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:700}
+
+  .srow{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;background:var(--card)}
+  .srow.done .chk{background:var(--green);border-color:var(--green)}
+  .srow.done .chk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;
+    transform:rotate(45deg);margin-top:-3px}
+  .srow .sname{flex:1;font-size:.95rem;min-width:0}
+  .srow .sname small{display:block;color:var(--ink-2);font-size:.72rem;margin-top:2px}
+  .srow .sq{text-align:right;font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;font-size:1rem}
+  .srow .sq small{display:block;font-weight:400;color:var(--accent);font-size:.72rem;margin-top:2px}
+  .srow.done .sname,.srow.done .sq{opacity:.4;text-decoration:line-through}
+  .packin{display:none;margin-top:6px;font-size:.72rem;color:var(--ink-2)}
+  .packs-on .packin{display:block}
+  .packin input{width:64px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;
+    font-family:var(--mono);font-size:.8rem;background:var(--bg);text-align:right;color:var(--ink)}
+  .empty{font-size:.85rem;color:var(--ink-2);padding:8px 0}
+
+  .btnrow{margin-top:4px}
+  .btnrow.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .ghostbtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 8px;
+    font-size:.82rem;font-weight:600;color:var(--ink);font-family:var(--sans)}
+  .ghostbtn.on{border-color:var(--ink);background:var(--card)}
+
+  details.rec{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  details.rec summary{list-style:none;padding:12px 14px;font-size:.92rem;font-weight:600;
+    display:flex;justify-content:space-between;align-items:center}
+  details.rec summary::-webkit-details-marker{display:none}
+  details.rec summary::after{content:"+";font-family:var(--mono);color:var(--ink-2);font-size:1.1rem}
+  details.rec[open] summary::after{content:"−"}
+  details.rec .body{padding:0 14px 12px;border-top:1px solid var(--line)}
+  .recname{width:100%;margin:12px 0 6px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+    font-size:.92rem;font-weight:600;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  .irow{display:flex;align-items:center;gap:8px;padding:5px 0}
+  .irow .iname{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 9px;
+    font-size:.88rem;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  .irow .ig{width:62px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:right;
+    font-family:var(--mono);font-size:.88rem;background:var(--bg);color:var(--ink)}
+  .irow .iu{font-size:.72rem;color:var(--ink-2);width:12px}
+  .irow .idel{border:none;background:none;color:var(--ink-2);font-size:1.2rem;width:28px;height:32px}
+  .reclinks{display:flex;justify-content:space-between;margin-top:8px}
+  .linkbtn{border:none;background:none;font-size:.8rem;font-weight:600;color:var(--green);padding:6px 0;font-family:var(--sans)}
+  .linkbtn.danger{color:var(--accent)}
   .note{font-size:.75rem;color:var(--ink-2);line-height:1.45;margin-top:10px}
 
   /* ---- timers ---- */
@@ -269,6 +335,47 @@
 
   </section>
 
+  <!-- ================= COURSES ================= -->
+  <section class="view" id="v-courses">
+
+    <div class="card">
+      <h2>Pizzas prévues</h2>
+      <div id="pizzaCounts"></div>
+      <div class="syncbar" id="syncBar"></div>
+    </div>
+
+    <div class="card">
+      <div class="listhead">
+        <h2>Liste de courses</h2>
+        <div class="seg" id="margeSeg">
+          <button data-m="0">+0 %</button>
+          <button data-m="10">+10 %</button>
+          <button data-m="20">+20 %</button>
+        </div>
+      </div>
+      <div id="shopList"></div>
+      <div class="btnrow">
+        <button class="alarmbtn" id="btnShare">Partager la liste</button>
+      </div>
+      <div class="btnrow two">
+        <button class="ghostbtn" id="btnUncheck">Tout décocher</button>
+        <button class="ghostbtn" id="btnPacks">Conditionnements</button>
+      </div>
+      <p class="note" id="shareMsg"></p>
+      <p class="note">La marge couvre les pertes et les grammages approximatifs. Quantités arrondies au-dessus. « Conditionnements » : indique la taille d'une bouteille, d'une boule ou d'un paquet pour voir combien en acheter.</p>
+    </div>
+
+    <div class="card">
+      <h2>Recettes &amp; grammages par pizza</h2>
+      <div id="recipeEditor"></div>
+      <div class="btnrow two">
+        <button class="ghostbtn" id="btnAddRecipe">+ Nouvelle recette</button>
+        <button class="ghostbtn" id="btnResetRecipes">Recettes d'origine</button>
+      </div>
+    </div>
+
+  </section>
+
   <!-- ================= PLANNING ================= -->
   <section class="view" id="v-planning">
 
@@ -340,7 +447,8 @@
 </main>
 
 <nav>
-  <button class="on" data-v="v-recette" onclick="show(this)">Recette</button>
+  <button class="on" data-v="v-recette" onclick="show(this)">Pâte</button>
+  <button data-v="v-courses" onclick="show(this)">Courses</button>
   <button data-v="v-planning" onclick="show(this)">Planning</button>
   <button data-v="v-timers" onclick="show(this)">Timers</button>
 </nav>
@@ -351,9 +459,34 @@ const S = {
   nb: 6, poids: 280, hyd: 65, selPct: 2.0, levPct: 0.3,
   masse: false,
   dur: { petrissage:15, pointage:45, frigoMasse:24, rabats:15, boulage:10, frigoPatons:24, detente:3 },
-  cuisson: null
+  cuisson: null,
+  courses: null   // initialisé plus bas (defaultCourses)
 };
 const HMIN = 60, HMAX = 75;
+
+/* recettes de base — grammages par pizza, modifiables dans l'app */
+function defaultRecipes(){
+  return [
+    { id:'mortadella', name:'La vita è Mortadella', ing:[
+      {n:'Passata', g:80}, {n:'Fior di latte', g:100}, {n:'Mortadelle', g:60}, {n:'Pesto', g:20}, {n:'Parmesan', g:10} ]},
+    { id:'cotto', name:'Cotto di te', ing:[
+      {n:'Passata', g:80}, {n:'Jambon cuit', g:70}, {n:'Olives', g:25}, {n:'Basilic', g:3} ]},
+    { id:'buono', name:'Il Buono, il Crudo e il Goloso', ing:[
+      {n:'Passata', g:80}, {n:'Parmesan', g:15}, {n:'Jambon cru', g:50}, {n:'Tomates cerises', g:60} ]},
+    { id:'quattro', name:'Quattro amici al bar', ing:[
+      {n:'Mozzarella', g:60}, {n:'Gorgonzola', g:50}, {n:'Parmesan', g:20}, {n:'Fior di latte', g:60} ]}
+  ];
+}
+function defaultCourses(){
+  return {
+    recipes: defaultRecipes(),
+    counts: {},
+    checked: {},
+    marge: 10,
+    packs: { 'passata':700, 'fior di latte':125, 'mozzarella':125 }
+  };
+}
+S.courses = defaultCourses();
 let saveTimer = null;
 
 /* ================= persistance (fallback mémoire) ================= */
@@ -379,7 +512,9 @@ async function loadState(){
   if (json) {
     try {
       const o = JSON.parse(json);
-      Object.assign(S, o, { dur: Object.assign({}, S.dur, o.dur || {}) });
+      const c = Object.assign(defaultCourses(), o.courses || {});
+      if (!Array.isArray(c.recipes) || !c.recipes.length) c.recipes = defaultRecipes();
+      Object.assign(S, o, { dur: Object.assign({}, S.dur, o.dur || {}), courses: c });
     } catch(e){}
   }
 }
@@ -421,6 +556,7 @@ function renderRecette(){
   document.getElementById('gTot').textContent    = Math.round(r.farine+r.eau+r.sel+r.lev) + ' g';
   document.getElementById('subEau').textContent  = S.hyd + ' %';
   document.getElementById('hdTot').textContent   = S.nb + ' × ' + S.poids + ' g';
+  renderSync();
 
   const bas = document.getElementById('bassinage');
   if (S.hyd >= 68) {
@@ -628,6 +764,249 @@ function toggleTimer(id){
   renderTimers();
 }
 
+/* ================= courses ================= */
+const C = () => S.courses;
+const key = n => String(n || '').trim().toLowerCase();
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function shortName(name){
+  const w = String(name).split(/[\s,']+/).filter(Boolean);
+  return w.length ? w.reduce((a, b) => b.length > a.length ? b : a) : name;
+}
+function totalPizzas(){
+  return C().recipes.reduce((a, r) => a + (C().counts[r.id] || 0), 0);
+}
+
+/* arrondi « achetable » : au-dessus, par 5 g sous 50 g, par 10 g au-delà */
+function shopRound(g){
+  if (g <= 0) return 0;
+  return g < 50 ? Math.ceil(g/5)*5 : Math.ceil(g/10)*10;
+}
+function fmtQty(g){
+  if (g >= 1000) return (g/1000).toFixed(2).replace(/\.?0+$/,'').replace('.', ',') + ' kg';
+  return g + ' g';
+}
+
+/* agrège les ingrédients de toutes les pizzas prévues */
+function buildList(){
+  const map = new Map();
+  const m = 1 + (C().marge || 0)/100;
+  for (const r of C().recipes){
+    const n = C().counts[r.id] || 0;
+    if (!n) continue;
+    for (const i of r.ing){
+      const k = key(i.n);
+      if (!k || !(i.g > 0)) continue;
+      if (!map.has(k)) map.set(k, { k, name: i.n.trim(), raw: 0, uses: [] });
+      const e = map.get(k);
+      e.raw += i.g * n;
+      e.uses.push(shortName(r.name) + ' ×' + n);
+    }
+  }
+  return [...map.values()]
+    .map(e => {
+      const qty = shopRound(e.raw * m);
+      const pack = C().packs[e.k] || 0;
+      return Object.assign(e, { qty, pack, nPack: pack ? Math.ceil(qty / pack) : 0 });
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+function renderPizzaCounts(){
+  const el = document.getElementById('pizzaCounts');
+  el.innerHTML = C().recipes.map(r => {
+    const n = C().counts[r.id] || 0;
+    return '<div class="prow">'
+      + '<span class="pname">' + esc(r.name) + '<small>' + esc(r.ing.map(i => i.n).join(', ')) + '</small></span>'
+      + '<div class="stepctl">'
+      +   '<button data-cnt="' + r.id + '" data-d="-1">−</button>'
+      +   '<span class="val">' + n + '</span>'
+      +   '<button data-cnt="' + r.id + '" data-d="1">+</button>'
+      + '</div></div>';
+  }).join('');
+  renderSync();
+}
+
+function renderSync(){
+  const bar = document.getElementById('syncBar');
+  if (!bar) return;
+  const t = totalPizzas();
+  if (!t){ bar.className = 'syncbar'; bar.innerHTML = ''; return; }
+  if (t === S.nb){
+    bar.className = 'syncbar ok';
+    bar.innerHTML = '<span>' + t + ' pizzas = ' + S.nb + ' pâtons ✓</span>';
+  } else {
+    bar.className = 'syncbar ko';
+    bar.innerHTML = '<span>' + t + ' pizzas prévues, ' + S.nb + ' pâtons</span>'
+      + '<button id="btnSync">Passer à ' + t + ' pâtons</button>';
+  }
+}
+
+function renderShopList(){
+  const el = document.getElementById('shopList');
+  const list = buildList();
+  document.querySelectorAll('#margeSeg button').forEach(b => b.classList.toggle('on', +b.dataset.m === C().marge));
+  if (!list.length){
+    el.innerHTML = '<p class="empty">Ajoute des pizzas ci-dessus pour générer la liste.</p>';
+    return;
+  }
+  el.innerHTML = list.map(e => {
+    const done = !!C().checked[e.k];
+    return '<div class="srow' + (done ? ' done' : '') + '" data-k="' + esc(e.k) + '">'
+      + '<span class="chk"></span>'
+      + '<span class="sname">' + esc(e.name) + '<small>' + esc(e.uses.join(' · ')) + '</small>'
+      +   '<span class="packin">1 unité = <input type="number" inputmode="numeric" min="0" data-pack="' + esc(e.k) + '" value="' + (e.pack || '') + '" placeholder="—"> g</span>'
+      + '</span>'
+      + '<span class="sq">' + fmtQty(e.qty)
+      +   (e.pack ? '<small>' + e.nPack + ' × ' + fmtQty(e.pack) + '</small>' : '')
+      + '</span></div>';
+  }).join('');
+}
+
+function renderRecipeEditor(){
+  const el = document.getElementById('recipeEditor');
+  const open = new Set([...el.querySelectorAll('details[open]')].map(d => d.dataset.r));
+  el.innerHTML = C().recipes.map(r =>
+    '<details class="rec" data-r="' + r.id + '"' + (open.has(r.id) ? ' open' : '') + '>'
+    + '<summary>' + esc(r.name) + '</summary>'
+    + '<div class="body">'
+    +   '<input class="recname" data-rname="' + r.id + '" value="' + esc(r.name) + '">'
+    +   r.ing.map((i, idx) =>
+          '<div class="irow">'
+          + '<input class="iname" data-r="' + r.id + '" data-i="' + idx + '" data-f="n" value="' + esc(i.n) + '" placeholder="Ingrédient">'
+          + '<input class="ig" type="number" inputmode="numeric" min="0" data-r="' + r.id + '" data-i="' + idx + '" data-f="g" value="' + i.g + '">'
+          + '<span class="iu">g</span>'
+          + '<button class="idel" data-del="' + r.id + '" data-i="' + idx + '" aria-label="Supprimer">×</button>'
+          + '</div>').join('')
+    +   '<div class="reclinks">'
+    +     '<button class="linkbtn" data-addi="' + r.id + '">+ Ingrédient</button>'
+    +     '<button class="linkbtn danger" data-delr="' + r.id + '">Supprimer la recette</button>'
+    +   '</div>'
+    + '</div></details>'
+  ).join('');
+}
+
+function renderCourses(){
+  renderPizzaCounts();
+  renderShopList();
+}
+function findRecipe(id){ return C().recipes.find(r => r.id === id); }
+
+/* --- événements : nombre de pizzas & synchro pâtons --- */
+document.getElementById('v-courses').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.cnt){
+    const id = b.dataset.cnt;
+    C().counts[id] = Math.max(0, Math.min(60, (C().counts[id] || 0) + (+b.dataset.d)));
+    renderCourses(); saveState(); return;
+  }
+  if (b && b.id === 'btnSync'){
+    S.nb = Math.min(40, totalPizzas());
+    renderRecette(); renderSync(); saveState(); return;
+  }
+  /* cocher une ligne (hors champ conditionnement) */
+  const row = e.target.closest('.srow');
+  if (row && !e.target.closest('input')){
+    const k = row.dataset.k;
+    C().checked[k] = !C().checked[k];
+    row.classList.toggle('done', !!C().checked[k]);
+    saveState();
+  }
+});
+
+document.getElementById('margeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  C().marge = +b.dataset.m; renderShopList(); saveState();
+});
+
+document.getElementById('shopList').addEventListener('change', e => {
+  const k = e.target.dataset.pack; if (k === undefined) return;
+  const v = Math.max(0, +e.target.value || 0);
+  if (v) C().packs[k] = v; else delete C().packs[k];
+  renderShopList(); saveState();
+});
+
+document.getElementById('btnPacks').addEventListener('click', e => {
+  const on = document.getElementById('shopList').classList.toggle('packs-on');
+  e.currentTarget.classList.toggle('on', on);
+});
+
+document.getElementById('btnUncheck').addEventListener('click', () => {
+  C().checked = {}; renderShopList(); saveState();
+});
+
+/* --- partage : feuille de partage iOS, sinon presse-papier --- */
+document.getElementById('btnShare').addEventListener('click', async () => {
+  const list = buildList();
+  const msg = document.getElementById('shareMsg');
+  if (!list.length){ msg.textContent = 'Liste vide : ajoute des pizzas.'; return; }
+  const detail = C().recipes.filter(r => C().counts[r.id]).map(r => C().counts[r.id] + ' ' + r.name).join(', ');
+  const text = 'Courses pizza — ' + totalPizzas() + ' pizzas\n(' + detail + ')\n\n'
+    + list.map(e => '- ' + e.name + ' : ' + fmtQty(e.qty) + (e.pack ? ' (' + e.nPack + ' × ' + fmtQty(e.pack) + ')' : '')).join('\n');
+  try {
+    if (navigator.share){ await navigator.share({ title: 'Courses pizza', text }); msg.textContent = ''; return; }
+  } catch(err){ if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); msg.textContent = 'Liste copiée dans le presse-papier.'; }
+  catch(err){ msg.textContent = 'Partage indisponible sur ce navigateur.'; }
+});
+
+/* --- éditeur de recettes --- */
+const ed = document.getElementById('recipeEditor');
+ed.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.rname){
+    const r = findRecipe(t.dataset.rname); if (!r) return;
+    r.name = t.value;
+    t.closest('details').querySelector('summary').textContent = t.value || 'Sans nom';
+  } else if (t.dataset.f){
+    const r = findRecipe(t.dataset.r); if (!r) return;
+    const i = r.ing[+t.dataset.i]; if (!i) return;
+    if (t.dataset.f === 'n') i.n = t.value;
+    else i.g = Math.max(0, +t.value || 0);
+  } else return;
+  renderCourses(); saveState();
+});
+ed.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.addi){
+    const r = findRecipe(b.dataset.addi); if (!r) return;
+    r.ing.push({ n:'', g:0 });
+    renderRecipeEditor();
+    const inputs = ed.querySelectorAll('details[data-r="' + r.id + '"] .iname');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  } else if (b.dataset.del){
+    const r = findRecipe(b.dataset.del); if (!r) return;
+    r.ing.splice(+b.dataset.i, 1);
+    renderRecipeEditor(); renderCourses();
+  } else if (b.dataset.delr){
+    const id = b.dataset.delr;
+    C().recipes = C().recipes.filter(r => r.id !== id);
+    delete C().counts[id];
+    renderRecipeEditor(); renderCourses();
+  } else return;
+  saveState();
+});
+document.getElementById('btnAddRecipe').addEventListener('click', () => {
+  const id = 'r' + Date.now();
+  C().recipes.push({ id, name:'Nouvelle pizza', ing:[{ n:'Passata', g:80 }] });
+  renderRecipeEditor();
+  const d = ed.querySelector('details[data-r="' + id + '"]');
+  if (d){ d.open = true; d.querySelector('.recname').select(); }
+  renderCourses(); saveState();
+});
+let resetArmed = false;
+document.getElementById('btnResetRecipes').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!resetArmed){                       // double tap pour confirmer, sans boîte de dialogue
+    resetArmed = true; b.textContent = 'Confirmer ?';
+    setTimeout(() => { resetArmed = false; b.textContent = "Recettes d'origine"; }, 3000);
+    return;
+  }
+  resetArmed = false; b.textContent = "Recettes d'origine";
+  C().recipes = defaultRecipes(); C().counts = {};
+  renderRecipeEditor(); renderCourses(); saveState();
+});
+
 /* ================= navigation ================= */
 function show(btn){
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
@@ -646,6 +1025,8 @@ function show(btn){
   if (S.cuisson) document.getElementById('cuisson').value = S.cuisson;
   renderMasse();
   renderRecette();
+  renderRecipeEditor();
+  renderCourses();
   buildTimeline();
   renderTimers();
 })();
