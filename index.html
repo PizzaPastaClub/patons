@@ -63,7 +63,12 @@
   .stepctl .val small{font-size:.7rem;color:var(--ink-2);font-weight:400}
 
   /* ---- jauge hydratation : élément signature ---- */
-  .hyd{margin-top:14px}
+  .hyd{margin-top:10px}
+  .hydrow{display:flex;align-items:center;justify-content:space-between}
+  .hydrow label{margin:0;font-size:.82rem;color:var(--ink)}
+  .hydrow label small{color:var(--ink-2);font-size:.7rem;margin-left:4px}
+  .hydrow .stepctl{gap:14px}
+  .hydrow .val{min-width:58px;text-align:center}
   .hyd .read{
     display:flex;align-items:baseline;gap:8px;justify-content:center;margin-bottom:6px;
   }
@@ -160,6 +165,18 @@
   }
   .alarmbtn:active{opacity:.85}
   .alarmbtn:disabled{background:var(--line);color:var(--ink-2)}
+
+  /* ---- biga ---- */
+  .seg.wide{display:flex;margin-bottom:12px}
+  .seg.wide button{flex:1;font-family:var(--sans);font-size:.8rem;padding:8px 6px}
+  .params{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+  .pfield{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.72rem;color:var(--ink-2);display:block}
+  .pfield span{display:flex;align-items:center;gap:4px;margin-top:4px;color:var(--ink-2)}
+  .pfield input{width:100%;border:none;background:transparent;font-family:var(--mono);font-size:1.05rem;
+    font-weight:600;color:var(--ink);padding:0}
+  .subh{font-size:.82rem;font-weight:700;margin:14px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+  .subh small{font-weight:400;color:var(--ink-2);font-size:.72rem}
+  .step.hidden{display:none}
 
   /* ---- courses ---- */
   .prow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -292,12 +309,14 @@
       </div>
 
       <div class="hyd">
-        <div class="read">
-          <span class="pct" id="hydVal">65</span>
-          <span class="lbl">% hydratation</span>
+        <div class="stepper hydrow">
+          <label>Hydratation <small>60–75 %</small></label>
+          <div class="stepctl">
+            <button onclick="bump('hyd',-1)">−</button>
+            <span class="val"><span id="hydVal">62</span><small> %</small></span>
+            <button onclick="bump('hyd',1)">+</button>
+          </div>
         </div>
-        <input type="range" id="hydSlider" min="60" max="75" step="1" value="65">
-        <div class="ends"><span>60</span><span>75</span></div>
         <div class="bassinage" id="bassinage"></div>
       </div>
     </div>
@@ -321,7 +340,8 @@
         </tr>
         <tr>
           <td>Levure fraîche
-            <span class="sub"><input class="pctedit" id="levPct" type="number" step="0.05" min="0" value="0.3" inputmode="decimal"> %</span>
+            <span class="sub" id="levInputWrap"><input class="pctedit" id="levPct" type="number" step="0.05" min="0" value="0.3" inputmode="decimal"> %</span>
+            <span class="sub" id="levBigaNote" style="display:none">total biga + pâte finale</span>
           </td>
           <td class="g" id="gLev"></td>
         </tr>
@@ -338,6 +358,49 @@
       </table>
       <p class="note">Levure fraîche. Si tu passes en sèche instantanée un jour : divise par 3.</p>
       <p class="note">Naturkraft : dosage paquet 1–3 % de la farine, à mélanger à la farine. L'eau est augmentée automatiquement pour que la poudre ne sèche pas la pâte. Le fabricant conseille −20 % de levure : teste d'abord sans réduire.</p>
+    </div>
+
+    <div class="card" id="bigaCard">
+      <div class="listhead">
+        <h2>Biga</h2>
+        <button class="toggle" id="tglBiga" aria-label="Activer la biga"></button>
+      </div>
+      <p class="note" id="bigaOffNote" style="margin-top:0">Désactivée : pâte directe.</p>
+      <div id="bigaBody" style="display:none">
+        <div class="seg wide" id="bigaMode">
+          <button data-mode="remplace">Remplace le frigo</button>
+          <button data-mode="ajoute">+ frigo pâtons</button>
+        </div>
+        <div class="params">
+          <label class="pfield">Farine en biga
+            <span><input id="bPct" type="number" step="5" min="5" max="100" inputmode="numeric"> %</span></label>
+          <label class="pfield">Hydratation biga
+            <span><input id="bHyd" type="number" step="1" min="40" max="60" inputmode="numeric"> %</span></label>
+          <label class="pfield">Levure biga
+            <span><input id="bLev" type="number" step="0.1" min="0" inputmode="decimal"> %</span></label>
+          <label class="pfield">Levure pâte finale
+            <span><input id="bLevF" type="number" step="0.05" min="0" inputmode="decimal"> %</span></label>
+        </div>
+
+        <h3 class="subh">1 · Biga <small id="bigaWhen">la veille</small></h3>
+        <table>
+          <tr><td>Farine 00</td><td class="g" id="bgF"></td></tr>
+          <tr><td>Eau</td><td class="g" id="bgW"></td></tr>
+          <tr><td>Levure fraîche</td><td class="g" id="bgY"></td></tr>
+        </table>
+
+        <h3 class="subh">2 · Pâte finale</h3>
+        <table>
+          <tr><td>Biga <span class="sub">toute la biga</span></td><td class="g" id="pfB"></td></tr>
+          <tr><td>Farine 00</td><td class="g" id="pfF"></td></tr>
+          <tr><td>Eau</td><td class="g" id="pfW"></td></tr>
+          <tr><td>Sel</td><td class="g" id="pfS"></td></tr>
+          <tr id="pfNatRow"><td>Naturkraft</td><td class="g" id="pfN"></td></tr>
+          <tr><td>Levure fraîche</td><td class="g" id="pfY"></td></tr>
+        </table>
+        <div class="warn" id="bigaWarn"></div>
+        <p class="note">Biga : mélange farine, eau et levure sans pétrir, juste jusqu'à obtenir des grumeaux. 1 h à température ambiante, puis frigo 24–48 h. Pâte finale : délaye la biga dans l'eau, ajoute la farine (et le Naturkraft), le sel en fin de pétrissage. Levures et durée d'apprêt sont des valeurs de départ : ajuste-les après le premier essai.</p>
+      </div>
     </div>
 
   </section>
@@ -395,41 +458,61 @@
     <div class="card">
       <h2>Étapes &amp; durées</h2>
 
-      <div class="step">
+      <div class="step" data-step="bigaPrep">
+        <span class="n"></span>
+        <span class="name">Biga : préparation <small>mélange grossier</small></span>
+        <input class="durin" data-dur="bigaPrep" type="number" min="1" value="10" inputmode="numeric"><span class="unit">min</span>
+      </div>
+      <div class="step" data-step="bigaTA">
+        <span class="n"></span>
+        <span class="name">Biga : repos <small>température ambiante</small></span>
+        <input class="durin" data-dur="bigaTA" type="number" min="0" value="1" inputmode="numeric"><span class="unit">h</span>
+      </div>
+      <div class="step" data-step="bigaFrigo">
+        <span class="n"></span>
+        <span class="name">Biga : frigo <small>24 – 48 h</small></span>
+        <input class="durin" data-dur="bigaFrigo" type="number" min="1" value="24" inputmode="numeric"><span class="unit">h</span>
+      </div>
+      <div class="step" data-step="petrissage">
         <span class="n">1</span>
         <span class="name">Pétrissage</span>
         <input class="durin" data-dur="petrissage" type="number" min="1" value="15" inputmode="numeric"><span class="unit">min</span>
       </div>
-      <div class="step">
+      <div class="step" data-step="pointage">
         <span class="n">2</span>
         <span class="name">Pointage</span>
         <input class="durin" data-dur="pointage" type="number" min="1" value="45" inputmode="numeric"><span class="unit">min</span>
       </div>
-      <div class="step" id="rowMasse">
+      <div class="step" id="rowMasse" data-step="frigoMasse">
         <span class="n">3</span>
         <span class="name">Frigo en masse <small>optionnel</small></span>
         <button class="toggle" id="tglMasse" aria-label="Activer frigo en masse"></button>
         <input class="durin" data-dur="frigoMasse" type="number" min="1" value="24" inputmode="numeric"><span class="unit">h</span>
       </div>
-      <div class="step">
+      <div class="step" data-step="rabats">
         <span class="n">4</span>
         <span class="name">Rabats + repos</span>
         <input class="durin" data-dur="rabats" type="number" min="1" value="15" inputmode="numeric"><span class="unit">min</span>
       </div>
-      <div class="step">
+      <div class="step" data-step="boulage">
         <span class="n">5</span>
         <span class="name">Boulage</span>
         <input class="durin" data-dur="boulage" type="number" min="1" value="10" inputmode="numeric"><span class="unit">min</span>
       </div>
-      <div class="step">
+      <div class="step" data-step="frigoPatons">
         <span class="n">6</span>
         <span class="name">Frigo pâtons <small>24 – 72 h</small></span>
         <input class="durin" data-dur="frigoPatons" type="number" min="1" value="24" inputmode="numeric"><span class="unit">h</span>
       </div>
-      <div class="step">
+      <div class="step" data-step="detente">
         <span class="n">7</span>
         <span class="name">Sortie du frigo <small>détente avant cuisson</small></span>
         <input class="durin" data-dur="detente" type="number" min="0" value="3" inputmode="numeric"><span class="unit">h</span>
+      </div>
+      <div class="step" data-step="appret">
+        <span class="n"></span>
+        <span class="name">Apprêt <small>pâtons boulés, température ambiante</small></span>
+        <input class="durin" data-dur="appret" type="number" min="1" value="4" inputmode="numeric"><span class="unit">h</span>
       </div>
     </div>
 
@@ -463,9 +546,10 @@
 <script>
 /* ================= état ================= */
 const S = {
-  nb: 6, poids: 280, hyd: 65, selPct: 2.0, levPct: 0.3, natPct: 2.0,
+  nb: 6, poids: 280, hyd: 62, selPct: 2.0, levPct: 0.3, natPct: 2.0,
   masse: false,
-  dur: { petrissage:15, pointage:45, frigoMasse:24, rabats:15, boulage:10, frigoPatons:24, detente:3 },
+  dur: { bigaPrep:10, bigaTA:1, bigaFrigo:24, petrissage:15, pointage:45, frigoMasse:24, rabats:15, boulage:10, frigoPatons:24, detente:3, appret:4 },
+  biga: null,     // initialisé plus bas (defaultBiga)
   cuisson: null,
   courses: null   // initialisé plus bas (defaultCourses)
 };
@@ -494,6 +578,13 @@ function defaultCourses(){
   };
 }
 S.courses = defaultCourses();
+
+/* biga : % de la farine totale, hydratation et levure de la biga en % de SA farine,
+   levure de la pâte finale en % de la farine totale (une valeur par mode) */
+function defaultBiga(){
+  return { on:false, pct:30, hyd:45, lev:1.0, mode:'remplace', levFinal:{ remplace:0.1, ajoute:0 } };
+}
+S.biga = defaultBiga();
 let saveTimer = null;
 
 /* ================= persistance (fallback mémoire) ================= */
@@ -521,7 +612,9 @@ async function loadState(){
       const o = JSON.parse(json);
       const c = Object.assign(defaultCourses(), o.courses || {});
       if (!Array.isArray(c.recipes) || !c.recipes.length) c.recipes = defaultRecipes();
-      Object.assign(S, o, { dur: Object.assign({}, S.dur, o.dur || {}), courses: c });
+      const ob = o.biga || {};
+      const bg = Object.assign(defaultBiga(), ob, { levFinal: Object.assign(defaultBiga().levFinal, ob.levFinal || {}) });
+      Object.assign(S, o, { dur: Object.assign({}, S.dur, o.dur || {}), courses: c, biga: bg });
     } catch(e){}
   }
 }
@@ -536,20 +629,72 @@ function round(x, step){ return Math.round(x/step)*step; }
 
 /* Naturkraft : poudre sèche dosée en % de la farine.
    L'eau est calculée sur (farine + Naturkraft) pour garder l'hydratation choisie. */
+function bigaOn(){ return !!(S.biga && S.biga.on); }
+function bigaReplace(){ return bigaOn() && S.biga.mode === 'remplace'; }
+
 function calc(){
   const total = S.nb * S.poids;
-  const h = S.hyd/100, s = S.selPct/100, l = S.levPct/100, n = (S.natPct || 0)/100;
-  const farine = total / (1 + h + s + l + n*(1 + h));
+  const h = S.hyd/100, s = S.selPct/100, n = (S.natPct || 0)/100;
+  const B = S.biga, on = bigaOn();
+  const p  = on ? B.pct/100 : 0;            // part de la farine en biga
+  const lb = on ? B.lev/100 : 0;            // levure biga, % farine biga
+  const lf = on ? (B.levFinal[B.mode] || 0)/100 : S.levPct/100;  // levure pâte finale
+  const yeast = p*lb + lf;                  // levure totale en % farine totale
+  const farine = total / (1 + h + s + yeast + n*(1 + h));
   const nat = farine*n;
-  return {
+  const eau = (farine + nat)*h;
+  const r = {
     total,
     farine: round(farine,1),
-    eau:    round((farine + nat)*h,1),
+    eau:    round(eau,1),
     eauNat: round(nat*h,1),
     sel:    round(farine*s,0.5),
-    lev:    round(farine*l,0.1),
+    lev:    round(farine*yeast,0.1),
     nat:    round(nat,0.5)
   };
+  if (on){
+    const bF = farine*p, bW = bF*B.hyd/100, bY = bF*lb;
+    r.biga = {
+      F: round(bF,1), W: round(bW,1), Y: round(bY,0.1), tot: Math.round(bF + bW + bY),
+      fF: round(farine - bF,1), fW: round(eau - bW,1), fY: round(farine*lf,0.1),
+      waterKo: (eau - bW) < 0
+    };
+  }
+  return r;
+}
+
+function renderBiga(r){
+  const B = S.biga, on = bigaOn();
+  document.getElementById('tglBiga').classList.toggle('on', on);
+  document.getElementById('bigaBody').style.display = on ? '' : 'none';
+  document.getElementById('bigaOffNote').style.display = on ? 'none' : '';
+  document.getElementById('levInputWrap').style.display = on ? 'none' : '';
+  document.getElementById('levBigaNote').style.display = on ? '' : 'none';
+  if (!on || !r.biga) return;
+  document.querySelectorAll('#bigaMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === B.mode));
+  const g = r.biga;
+  document.getElementById('bgF').textContent = g.F + ' g';
+  document.getElementById('bgW').textContent = g.W + ' g';
+  document.getElementById('bgY').textContent = g.Y.toFixed(1) + ' g';
+  document.getElementById('pfB').textContent = g.tot + ' g';
+  document.getElementById('pfF').textContent = g.fF + ' g';
+  document.getElementById('pfW').textContent = Math.max(0, g.fW) + ' g';
+  document.getElementById('pfS').textContent = r.sel + ' g';
+  document.getElementById('pfN').textContent = r.nat + ' g';
+  document.getElementById('pfNatRow').style.display = r.nat ? '' : 'none';
+  document.getElementById('pfY').textContent = g.fY ? g.fY.toFixed(1) + ' g' : '—';
+  document.getElementById('bigaWhen').textContent = B.mode === 'remplace' ? 'la veille' : 'l\u2019avant-veille';
+  const w = document.getElementById('bigaWarn');
+  w.textContent = g.waterKo ? 'La biga contient plus d\u2019eau que la recette entière : baisse l\u2019hydratation de la biga ou sa part de farine.' : '';
+  w.classList.toggle('on', g.waterKo);
+}
+
+function syncBigaInputs(){
+  const B = S.biga;
+  document.getElementById('bPct').value  = B.pct;
+  document.getElementById('bHyd').value  = B.hyd;
+  document.getElementById('bLev').value  = B.lev;
+  document.getElementById('bLevF').value = B.levFinal[B.mode];
 }
 
 function renderRecette(){
@@ -557,9 +702,6 @@ function renderRecette(){
   document.getElementById('nbVal').textContent = S.nb;
   document.getElementById('poidsVal').textContent = S.poids;
   document.getElementById('hydVal').textContent = S.hyd;
-  const slider = document.getElementById('hydSlider');
-  slider.value = S.hyd;
-  slider.style.setProperty('--fill', ((S.hyd-HMIN)/(HMAX-HMIN)*100)+'%');
 
   document.getElementById('gFarine').textContent = r.farine + ' g';
   document.getElementById('gEau').textContent    = r.eau + ' g';
@@ -569,6 +711,7 @@ function renderRecette(){
   document.getElementById('gTot').textContent    = Math.round(r.farine+r.eau+r.sel+r.lev+r.nat) + ' g';
   document.getElementById('subEau').textContent  = S.hyd + ' %' + (r.eauNat ? ' · dont +' + Math.round(r.eauNat) + ' g pour le Naturkraft' : '');
   document.getElementById('hdTot').textContent   = S.nb + ' × ' + S.poids + ' g';
+  renderBiga(r);
   renderSync();
 
   const bas = document.getElementById('bassinage');
@@ -584,12 +727,11 @@ function renderRecette(){
 function bump(key, d){
   if (key==='nb')    S.nb    = Math.min(40, Math.max(1, S.nb + d));
   if (key==='poids') S.poids = Math.min(600, Math.max(100, S.poids + d));
+  if (key==='hyd')   S.hyd   = Math.min(HMAX, Math.max(HMIN, S.hyd + d));
   renderRecette(); saveState();
 }
 
-document.getElementById('hydSlider').addEventListener('input', e=>{
-  S.hyd = +e.target.value; renderRecette(); saveState();
-});
+
 document.getElementById('selPct').addEventListener('input', e=>{
   S.selPct = Math.max(0, +e.target.value || 0); renderRecette(); saveState();
 });
@@ -600,16 +742,69 @@ document.getElementById('natPct').addEventListener('input', e=>{
   S.natPct = Math.min(5, Math.max(0, +e.target.value || 0)); renderRecette(); saveState();
 });
 
+/* --- biga : on/off, mode, paramètres --- */
+function bigaChanged(){ renderRecette(); renderPlanSteps(); buildTimeline(); renderTimers(); saveState(); }
+document.getElementById('tglBiga').addEventListener('click', () => {
+  S.biga.on = !S.biga.on; syncBigaInputs(); bigaChanged();
+});
+document.getElementById('bigaMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.biga.mode = b.dataset.mode; syncBigaInputs(); bigaChanged();
+});
+[['bPct','pct',5,100],['bHyd','hyd',40,60],['bLev','lev',0,5]].forEach(([id,k,mn,mx]) => {
+  document.getElementById(id).addEventListener('input', e => {
+    if (e.target.value === '') return;
+    S.biga[k] = Math.min(mx, Math.max(mn, +e.target.value || 0)); renderRecette(); saveState();
+  });
+});
+document.getElementById('bLevF').addEventListener('input', e => {
+  S.biga.levFinal[S.biga.mode] = Math.min(2, Math.max(0, +e.target.value || 0)); renderRecette(); saveState();
+});
+
 /* ================= planning ================= */
 const STEPS = [
+  { id:'bigaPrep',    name:'Biga : préparation', unit:'min', biga:true },
+  { id:'bigaTA',      name:'Biga : repos',       unit:'h',   biga:true, hint:'température ambiante' },
+  { id:'bigaFrigo',   name:'Biga : frigo',       unit:'h',   biga:true },
   { id:'petrissage',  name:'Pétrissage',        unit:'min' },
   { id:'pointage',    name:'Pointage',           unit:'min' },
-  { id:'frigoMasse',  name:'Frigo en masse',     unit:'h', optional:true },
+  { id:'frigoMasse',  name:'Frigo en masse',     unit:'h', optional:true, cold:true },
   { id:'rabats',      name:'Rabats + repos',     unit:'min' },
   { id:'boulage',     name:'Boulage',            unit:'min' },
-  { id:'frigoPatons', name:'Frigo pâtons',       unit:'h' },
-  { id:'detente',     name:'Sortie du frigo',    unit:'h', hint:'détente à température ambiante' }
+  { id:'frigoPatons', name:'Frigo pâtons',       unit:'h', cold:true },
+  { id:'detente',     name:'Sortie du frigo',    unit:'h', cold:true, hint:'détente à température ambiante' },
+  { id:'appret',      name:'Apprêt',             unit:'h', direct:true, hint:'pâtons boulés, température ambiante' }
 ];
+
+/* étapes actives selon biga (on/off, mode) et frigo en masse
+   - sans biga ou biga « + frigo pâtons » : chaîne habituelle avec frigo
+   - biga « remplace le frigo » : pas de frigo pâtons, apprêt à TA le jour J */
+function activeSteps(){
+  const rep = bigaReplace();
+  return STEPS.filter(s => {
+    if (s.biga) return bigaOn();
+    if (s.direct) return rep;
+    if (s.cold && rep) return false;
+    if (s.optional) return S.masse;
+    return true;
+  });
+}
+
+/* affiche / masque les lignes de durée et les renumérote */
+function renderPlanSteps(){
+  const rep = bigaReplace();
+  let i = 0;
+  document.querySelectorAll('.step[data-step]').forEach(row => {
+    const st = STEPS.find(s => s.id === row.dataset.step);
+    let show;
+    if (st.biga) show = bigaOn();
+    else if (st.direct) show = rep;
+    else if (st.cold) show = !rep;        // frigo en masse : visible (grisé si désactivé) hors mode « remplace »
+    else show = true;
+    row.classList.toggle('hidden', !show);
+    if (show) row.querySelector('.n').textContent = ++i;
+  });
+}
 
 function durMs(id){
   const st = STEPS.find(s=>s.id===id);
@@ -639,7 +834,7 @@ function buildTimeline(){
   const cuisson = new Date(S.cuisson);
   if (isNaN(cuisson)){ el.innerHTML=''; btn.disabled = true; return; }
 
-  const active = STEPS.filter(s => !s.optional || S.masse);
+  const active = activeSteps();
   // remonter depuis la cuisson
   let t = cuisson.getTime();
   const rows = [{ name:'Enfournement', hint:'', when:new Date(t), hot:true }];
@@ -666,7 +861,7 @@ function buildTimeline(){
   btn.disabled = (start < Date.now());
   if (start < Date.now()){
     const late = Math.round((Date.now()-start)/60000);
-    warn.textContent = 'Impossible : le pétrissage devrait avoir commencé il y a '
+    warn.textContent = 'Impossible : « ' + rows[0].name + ' » aurait dû commencer il y a '
       + (late>=60 ? Math.floor(late/60)+' h '+(late%60)+' min' : late+' min')
       + '. Décale la cuisson ou raccourcis le frigo.';
     warn.classList.add('on');
@@ -712,7 +907,7 @@ tgl.addEventListener('click', ()=>{
 
 /* ================= timers ================= */
 /* timers actifs uniquement pour les étapes courtes + détente */
-const TIMER_IDS = ['petrissage','pointage','rabats','boulage','detente'];
+const TIMER_IDS = ['bigaPrep','bigaTA','petrissage','pointage','rabats','boulage','detente','appret'];
 const timers = {}; // id -> {end, iv, running, done}
 
 function fmtLeft(ms){
@@ -740,7 +935,8 @@ function beep(){
 
 function renderTimers(){
   const list = document.getElementById('timerList');
-  const ids = TIMER_IDS.filter(id => id!=='frigoMasse');
+  const act = new Set(activeSteps().map(s => s.id));
+  const ids = TIMER_IDS.filter(id => act.has(id) || (timers[id] && timers[id].running));
   list.innerHTML = ids.map(id=>{
     const st = STEPS.find(s=>s.id===id);
     const t = timers[id];
@@ -1038,6 +1234,8 @@ function show(btn){
   document.getElementById('selPct').value = S.selPct;
   document.getElementById('levPct').value = S.levPct;
   document.getElementById('natPct').value = S.natPct;
+  syncBigaInputs();
+  renderPlanSteps();
   document.querySelectorAll('.durin').forEach(inp=>{ inp.value = S.dur[inp.dataset.dur]; });
   if (S.cuisson) document.getElementById('cuisson').value = S.cuisson;
   renderMasse();
