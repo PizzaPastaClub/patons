@@ -1,7 +1,7 @@
 /* Pâtons — service worker.
    IMPORTANT : à chaque mise à jour de index.html, incrémente CACHE (v1 -> v2)
    sinon l'iPhone garde l'ancienne version en cache. */
-const CACHE = 'patons-v3';
+const CACHE = 'patons-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
